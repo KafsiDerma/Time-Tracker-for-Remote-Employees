@@ -1,0 +1,223 @@
+<Window x:Class="ShiftTrack.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="ShiftTrack"
+        Width="760"
+        Height="560"
+        MinWidth="430"
+        MinHeight="420"
+        Topmost="{Binding IsAlwaysOnTop, Mode=TwoWay}"
+        Background="#F8FAFC">
+    <Window.Resources>
+        <Style x:Key="PinButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAlwaysOnTop}" Value="True">
+                    <Setter Property="Background" Value="#0F766E" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AppTitle}"
+                               FontSize="20"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A"
+                               VerticalAlignment="Center" />
+                    <Button Content="{Binding PinButtonText}"
+                            Command="{Binding ToggleTopmostCommand}"
+                            Style="{StaticResource PinButtonStyle}"
+                            ToolTip="Keep window on top"
+                            AutomationProperties.Name="Keep window on top" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding ShiftStatusText}"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A"
+                               Margin="0,0,12,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="Started:"
+                               Foreground="#475569"
+                               Margin="0,0,4,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ShiftStartText}"
+                               Foreground="#0F172A"
+                               Margin="0,0,12,0"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ShiftElapsedText}"
+                               FontFamily="Consolas"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="#0F766E"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Start Shift"
+                            Command="{Binding StartShiftCommand}"
+                            AutomationProperties.Name="Start shift" />
+                    <Button Content="End Day"
+                            Command="{Binding EndDayCommand}"
+                            AutomationProperties.Name="End day" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                CornerRadius="6"
+                Margin="0,10,0,10"
+                Padding="8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBox x:Name="TaskTitleTextBox"
+                             Text="{Binding NewTaskTitle, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding IsShiftActive}"
+                             AutomationProperties.Name="Task title"
+                             ToolTip="Task title">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding AddTaskCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="{Binding ValidationMessage}"
+                               Visibility="{Binding HasValidationMessage, Converter={StaticResource BooleanToVisibilityConverter}}"
+                               Foreground="#B91C1C"
+                               Margin="6,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Add Task"
+                        Command="{Binding AddTaskCommand}"
+                        IsDefault="True"
+                        VerticalAlignment="Top"
+                        AutomationProperties.Name="Add task" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <TextBlock Text="No tasks yet. Start a shift, add a task, then start its timer."
+                       Foreground="#475569"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding HasNoTasks, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+            <ListView ItemsSource="{Binding Tasks}"
+                      Visibility="{Binding HasTasks, Converter={StaticResource BooleanToVisibilityConverter}}"
+                      BorderBrush="#CBD5E1"
+                      BorderThickness="1"
+                      Background="White"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="8">
+                            <Grid MinWidth="680">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" MinWidth="160" />
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition Width="94" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}"
+                                               FontWeight="SemiBold"
+                                               Foreground="#0F172A"
+                                               TextWrapping="Wrap"
+                                               Visibility="{Binding IsNotEditing, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <TextBox Text="{Binding EditableTitle, UpdateSourceTrigger=PropertyChanged}"
+                                             Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                             AutomationProperties.Name="Edit task title" />
+                                    <TextBlock Text="{Binding ValidationMessage}"
+                                               Foreground="#B91C1C"
+                                               Visibility="{Binding HasValidationMessage, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding DurationText}"
+                                           FontFamily="Consolas"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding StatusText}"
+                                           Foreground="{Binding IsRunning, Converter={StaticResource RunningBrushConverter}}"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+
+                                <WrapPanel Grid.Column="3"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Right">
+                                    <Button Content="{Binding StartButtonText}"
+                                            Command="{Binding StartCommand}"
+                                            MinWidth="70"
+                                            AutomationProperties.Name="Start or resume task" />
+                                    <Button Content="Pause"
+                                            Command="{Binding PauseCommand}"
+                                            MinWidth="62"
+                                            AutomationProperties.Name="Pause task" />
+                                    <Button Content="Complete"
+                                            Command="{Binding CompleteCommand}"
+                                            MinWidth="78"
+                                            AutomationProperties.Name="Complete task" />
+                                    <Button Content="{Binding EditButtonText}"
+                                            Command="{Binding EditCommand}"
+                                            MinWidth="58"
+                                            AutomationProperties.Name="Edit task title" />
+                                    <Button Content="Delete"
+                                            Command="{Binding DeleteCommand}"
+                                            MinWidth="66"
+                                            AutomationProperties.Name="Delete task" />
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+    </Grid>
+</Window>
